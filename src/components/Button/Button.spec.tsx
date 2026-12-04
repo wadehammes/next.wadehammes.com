@@ -3,9 +3,11 @@ import { ButtonPageObject } from "src/components/Button/Button.po";
 import { screen, userEvent } from "test-utils";
 
 let po: ButtonPageObject;
+let user: ReturnType<typeof userEvent.setup>;
 
 describe("Button", () => {
   beforeEach(() => {
+    user = userEvent.setup();
     po = new ButtonPageObject();
   });
 
@@ -22,7 +24,7 @@ describe("Button", () => {
     const handleClick = jest.fn();
     po.renderButton({ handleClick, label: "Save changes" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     expect(handleClick).toHaveBeenCalledTimes(1);
   });

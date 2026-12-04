@@ -43,11 +43,9 @@ export const SpiralsSVG = ({ visible = false, configs }: SpiralsSVGProps) => {
   if (useLayeredSvg) {
     return (
       <div
-        className={classNames(
-          "fractal",
-          styles.fractalStack,
-          stackVisible && styles.visible,
-        )}
+        className={classNames("fractal", styles.fractalStack, {
+          [styles.visible]: stackVisible,
+        })}
         data-fractal-stack="true"
         style={{ backgroundColor: "var(--color-bg)" }}
       >

@@ -5,6 +5,9 @@
 !.cursor/hooks.json
 !.cursor/hooks/
 !.cursor/rules/
+!.cursor/commands/
+!.cursor/skills/
+.cursor/hooks-state/
 .cursor/mcp.json
 .cursor/*.log
 .cursor/settings.local.json
@@ -12,6 +15,15 @@
 .cursor/worktrees/
 .cursor/agent-registry.json
 .cursor/**/*.local.json
+
+# Claude Code — track shared hooks/settings/commands/skills
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/commands/
+!.claude/skills/
+.claude/settings.local.json
+.claude/*.log
 
 # dependencies
 /node_modules

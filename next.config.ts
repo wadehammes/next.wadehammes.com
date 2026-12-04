@@ -200,6 +200,7 @@ const scriptSrc = [
   "*.youtube.com",
   "*.google-analytics.com",
   "*.vercel-insights.com",
+  "va.vercel-scripts.com",
   "*.vercel.app",
   "*.googletagmanager.com",
   "vercel.live",

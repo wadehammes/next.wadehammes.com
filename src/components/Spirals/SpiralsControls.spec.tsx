@@ -3,9 +3,11 @@ import { SpiralsControlsPageObject } from "src/components/Spirals/SpiralsControl
 import { screen, userEvent } from "test-utils";
 
 let po: SpiralsControlsPageObject;
+let user: ReturnType<typeof userEvent.setup>;
 
 describe("SpiralsControls", () => {
   beforeEach(() => {
+    user = userEvent.setup();
     po = new SpiralsControlsPageObject();
   });
 
@@ -24,9 +26,7 @@ describe("SpiralsControls", () => {
     const onToggleAction = jest.fn();
     po.renderSpiralsControls({ onToggleAction });
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Close controls" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Close controls" }));
 
     expect(onToggleAction).toHaveBeenCalledTimes(1);
   });
@@ -36,7 +36,7 @@ describe("SpiralsControls", () => {
     po.renderSpiralsControls({ onToggleAction });
 
     screen.getByRole("dialog", { name: "Spiral controls panel" }).focus();
-    await userEvent.keyboard("{Escape}");
+    await user.keyboard("{Escape}");
 
     expect(onToggleAction).toHaveBeenCalledTimes(1);
   });
@@ -45,7 +45,7 @@ describe("SpiralsControls", () => {
     const onRandomizeAllAction = jest.fn();
     po.renderSpiralsControls({ onRandomizeAllAction });
 
-    await userEvent.click(
+    await user.click(
       screen.getByRole("button", { name: "Randomize all spiral sets" }),
     );
 
@@ -56,7 +56,7 @@ describe("SpiralsControls", () => {
     const onAddSpiralSetAction = jest.fn();
     po.renderSpiralsControls({ onAddSpiralSetAction });
 
-    await userEvent.click(screen.getByText("+ Add"));
+    await user.click(screen.getByText("+ Add"));
 
     expect(onAddSpiralSetAction).toHaveBeenCalledTimes(1);
   });

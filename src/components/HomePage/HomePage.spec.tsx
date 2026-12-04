@@ -3,9 +3,11 @@ import { HomePagePageObject } from "src/components/HomePage/HomePage.po";
 import { screen, userEvent } from "test-utils";
 
 let po: HomePagePageObject;
+let user: ReturnType<typeof userEvent.setup>;
 
 describe("HomePage", () => {
   beforeEach(() => {
+    user = userEvent.setup();
     po = new HomePagePageObject();
   });
 
@@ -31,7 +33,7 @@ describe("HomePage", () => {
   it("opens spiral controls from the footer actions", async () => {
     po.renderHomePageWithPrismicCopy({ homePage: po.buildHomePage() });
 
-    await userEvent.click(screen.getByRole("button", { name: "Controls" }));
+    await user.click(screen.getByRole("button", { name: "Controls" }));
 
     expect(screen.getByTestId("rhSpiralsControls")).toBeInTheDocument();
     expect(

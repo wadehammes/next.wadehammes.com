@@ -24,7 +24,8 @@
     "prismic:update-links-latest-youtube-mix": "node scripts/update-links-latest-youtube-mix.cjs",
     "knip": "knip",
     "knip:ci": "knip --no-progress",
-    "handbook:check": "bash scripts/handbook-sync-check.sh"
+    "handbook:check": "bash scripts/handbook-sync-check.sh",
+    "test:biome-plugins": "node --test tools/biome/plugins/plugin-cases.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -33,6 +34,8 @@
     "@prismicio/next": "^3.0.0",
     "@prismicio/react": "^3.5.1",
     "@svgr/webpack": "^8.1.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "classnames": "^2.5.1",
     "culori": "^4.0.2",
     "gsap": "^3.15.1",

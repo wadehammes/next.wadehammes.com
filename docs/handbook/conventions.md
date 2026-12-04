@@ -21,7 +21,23 @@ If you are unsure, copy a nearby file that already does the right thing and run 
 ## React / JSX
 
 - **Component types**: Do not use `FC` or `React.FC`. Type props explicitly and let the return type be inferred.
-- **Conditional components**: Use a ternary (`condition ? <Component /> : null`) instead of short-circuit (`condition && <Component />`) so the render branch is explicit and avoids accidentally rendering falsy values (e.g. `0`).
+- **Conditional components**: Use a ternary (`condition ? <Component /> : null`) instead of short-circuit (`condition && <Component />`) so the render branch is explicit and avoids accidentally rendering falsy values (e.g. `0`). Biome **`noLeakedRender`** enforces this under `src/`.
+
+From `src/components/Bio/Bio.component.tsx`:
+
+```tsx
+if (!prismic.isFilled.richText(copy)) {
+  return null;
+}
+
+return (
+  <div className={styles.bioRichText} data-testid="rhBio">
+    <PrismicRichText field={copy} />
+  </div>
+);
+```
+
+Not `{isFilled && <PrismicRichText field={copy} />}` when a falsy leaf could leak into the DOM.
 - **Multiple or conditional class names**: Use the `classnames` package (import as `classNames`) with **object notation** for conditional classes: `classNames(styles.a, { [styles.active]: isActive })`.
 - **Client vs server**: Add `"use client"` only when the component needs hooks, browser APIs, or event handlers. Keep data fetching in Server Components (`page.tsx`, async parents). Pass server-rendered children into client shells (home **`Bio`** → **`HomePage`**, links list markup in server **`LinksPage`** with client embed cards).
 - **Prismic Rich Text**: Use `@prismicio/react` (`PrismicRichText`) and guard with `prismic.isFilled.richText()` before rendering—see [Bio.component.tsx](../../src/components/Bio/Bio.component.tsx).
@@ -42,6 +58,15 @@ We standardize on **Biome** for lint and format of TS/JS/JSON/CSS. **Stylelint**
 - **Config**: [biome.json](../../biome.json). Generated Prismic types are excluded from lint.
 - Run lint before committing so CI passes.
 
+### Biome handbook plugins
+
+Repo-specific rules ship as Grit plugins under [`tools/biome/plugins/`](../../tools/biome/plugins/). They cover CSS layout (nested `@media`, no `margin-top` spacing, no `@custom-media`), React/component style (arrow components in `*.component.tsx`, `classNames` object form, no `React.FC`), factories-only paths, placeholder binding names, and Jest/PO boundaries (`userEvent.setup()`, no `screen` in POs). Built-in Biome rules for barrels, `noLeakedRender`, and selected a11y/Jest checks are listed in [`tools/biome/handbookBuiltinRules.mjs`](../../tools/biome/handbookBuiltinRules.mjs).
+
+- **`pnpm test:biome-plugins`** — regression cases in [`plugin-cases.mjs`](../../tools/biome/plugins/plugin-cases.mjs); run when you add or change a plugin.
+- **Agent edits** — [`.cursor/hooks/lint-handbook-edit.mjs`](../../.cursor/hooks/lint-handbook-edit.mjs) reports only violations **introduced** by the edit (existing debt on a file is allowed until you fix it).
+
+Full plugin table: [`.cursor/hooks/README.md`](../../.cursor/hooks/README.md#biome-handbook-plugins-not-separate-shell-hooks).
+
 ## CSS and styling
 
 ### Technology choice
@@ -54,9 +79,9 @@ We standardize on **Biome** for lint and format of TS/JS/JSON/CSS. **Stylelint**
 
 Place the CSS module next to the component, e.g. `MyComponent.component.tsx` and `MyComponent.module.css`. Import the module and use the class names object (e.g. `styles.wrapper`).
 
-### Layout rules (enforced by Cursor hooks)
+### Layout rules (Biome plugins + nesting advisory)
 
-These rules are also enforced by [`.cursor/hooks/`](../../.cursor/hooks/README.md) on agent edits:
+These rules are enforced by **Biome handbook plugins** in CI and on agent edits (`lint-handbook-edit.mjs`). A **post-edit shell hook** only *advises* when nesting goes deeper than three selector levels:
 
 - **Nested `@media` only** — Write mobile-first base styles, then nest `@media (width >= …)` inside each selector. Do not add top-level `@media` blocks that wrap multiple rules.
 - **Range syntax** — Use `@media (width >= 768px)`, not `@custom-media` or `@media (--breakpoint)`.
@@ -70,6 +95,37 @@ Use nesting, custom properties, and logical properties where they improve clarit
 ## Testing
 
 Jest with **jsdom** ([`jest.config.ts`](../../jest.config.ts), [`.jest/setupTests.ts`](../../.jest/setupTests.ts)). Prefer **`screen`** and **`userEvent`** in specs; keep setup helpers in page objects or `beforeEach` when it reduces duplication.
+
+### Write the test first
+
+For a bug fix or new behavior, write or extend a spec that fails (red), implement until it passes (green), then refactor. Parser changes belong in `parse*.spec.ts`; UI behavior belongs in `<Name>.spec.tsx`.
+
+Run the full suite:
+
+```bash
+pnpm test:ci
+```
+
+Run one file:
+
+```bash
+pnpm test:ci -- src/components/Button/Button.spec.tsx
+```
+
+From `src/components/Button/Button.spec.tsx`:
+
+```tsx
+let user: ReturnType<typeof userEvent.setup>;
+
+beforeEach(() => {
+  user = userEvent.setup();
+  po = new ButtonPageObject();
+});
+
+await user.click(screen.getByRole("button", { name: "Save changes" }));
+```
+
+Not `fireEvent`, and not `userEvent.click(...)` without `userEvent.setup()` first (Biome Grit plugins flag direct `userEvent` and `fireEvent` in specs).
 
 ### Page object pattern (lightweight)
 

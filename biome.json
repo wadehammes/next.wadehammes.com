@@ -21,6 +21,14 @@
     "lineWidth": 80,
     "attributePosition": "auto"
   },
+  "plugins": [
+    "./tools/biome/plugins/js-test-page-object-no-screen-queries.grit",
+    "./tools/biome/plugins/js-test-no-fire-event.grit",
+    "./tools/biome/plugins/js-test-no-direct-user-event.grit",
+    "./tools/biome/plugins/css-no-margin-top.grit",
+    "./tools/biome/plugins/css-no-toplevel-media.grit",
+    "./tools/biome/plugins/css-no-custom-media.grit"
+  ],
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "vcs": {
     "enabled": true,
@@ -96,6 +104,63 @@
         "rules": {
           "performance": {
             "noImgElement": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/components/**/*.component.tsx",
+        "src/contexts/**/*.tsx"
+      ],
+      "plugins": [
+        "./tools/biome/plugins/js-no-function-declarations.grit",
+        "./tools/biome/plugins/js-no-react-fc.grit",
+        "./tools/biome/plugins/js-no-conditional-class-shortcut.grit"
+      ]
+    },
+    {
+      "includes": ["src/**", "!src/app/**", "!src/prismic/**", "!src/tests/**"],
+      "plugins": ["./tools/biome/plugins/js-no-placeholder-names.grit"]
+    },
+    {
+      "includes": ["src/**", "!src/tests/factories/**"],
+      "plugins": ["./tools/biome/plugins/js-factory-location.grit"]
+    },
+    {
+      "includes": ["src/**", "!**/prismic.generated.ts"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "error",
+            "noReExportAll": "error"
+          },
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../*", "../**"],
+                    "message": "Import with an absolute src/ path, never ../. See docs/handbook/conventions.md#typescript."
+                  }
+                ]
+              }
+            }
+          },
+          "suspicious": {
+            "noLeakedRender": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["test-utils.tsx"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off",
+            "noReExportAll": "off"
           }
         }
       }

@@ -75,7 +75,8 @@ State is centralized in [SpiralsContext.tsx](../../src/contexts/SpiralsContext.t
 | [Header.component.tsx](../../src/components/Header/Header.component.tsx) | Site header; crown home link uses `data-nav-link` (no global invert hover). |
 | [HomePage.component.tsx](../../src/components/HomePage/HomePage.component.tsx) | Client home shell: Bio, Spirals actions/controls, [`HomePageSpiralsLayer`](../../src/components/HomePage/HomePageSpiralsLayer.component.tsx) (`rhHomePage` on `PageContainer`). |
 | [PageContainer/Page.component.tsx](../../src/components/PageContainer/Page.component.tsx) | Page wrapper; optional `ref` prop (React 19) for intersection observer on home; optional `testId` prop. |
-| [PreviewModeOverlay.component.tsx](../../src/components/PreviewModeOverlay/PreviewModeOverlay.component.tsx) | Banner when Prismic preview is active (`rhPreviewModeOverlay`). |
+| [PreviewModeOverlayGate.component.tsx](../../src/components/PreviewModeOverlay/PreviewModeOverlayGate.component.tsx) | Async RSC: reads `draftMode()`, renders overlay when preview is on. |
+| [PreviewModeOverlay.component.tsx](../../src/components/PreviewModeOverlay/PreviewModeOverlay.component.tsx) | Client banner when Prismic preview is active (`rhPreviewModeOverlay`). |
 | [SVG.component.tsx](../../src/components/SVG/SVG.component.tsx) | Fixed full-viewport Spirals canvas helper; optional **`fadeWithVisibility`** for stacked layers. |
 | [Button.component.tsx](../../src/components/Button/Button.component.tsx) | Shared button with variants; optional pseudo-element tooltips via `hasTooltip`. |
 
@@ -93,6 +94,19 @@ State is centralized in [SpiralsContext.tsx](../../src/contexts/SpiralsContext.t
 | [MediaThumbnail.component.tsx](../../src/components/Links/MediaThumbnail.component.tsx) | YouTube/SoundCloud/Mixcloud row art with a per-URL random polygon `clip-path` ([`mediaThumbnailClipPath.ts`](../../src/helpers/mediaThumbnailClipPath.ts)). |
 | [LinkFavicon.component.tsx](../../src/components/Links/LinkFavicon.component.tsx) | Favicon beside external link labels (`next/image`; [favicon.ts](../../src/helpers/favicon.ts)). |
 | [ProfileAvatar.component.tsx](../../src/components/Links/ProfileAvatar.component.tsx) | Circular profile photo in the padded rail (`next/image`). Prismic `profile_image` wins; otherwise `fallbackAvatarUrl` from the server route ([buildGravatarUrl](../../src/helpers/gravatar.ts) + [SITE_EMAIL](../../src/constants/site.ts)). Falls back to the gradient placeholder if the image errors. |
+
+New expandable rows on `/links` should use **Base UI `Collapsible`** and mount embeds inside **`Activity`** like the media cards. From `src/components/Links/YouTubeLinkCard.component.tsx` (trimmed):
+
+```tsx
+<Collapsible.Root open={open} onOpenChange={setOpen}>
+  <Collapsible.Trigger>...</Collapsible.Trigger>
+  <Collapsible.Panel keepMounted={false}>
+    {open ? <Activity mode="visible">...</Activity> : null}
+  </Collapsible.Panel>
+</Collapsible.Root>
+```
+
+Not a standalone `<button>` plus `display: none` for the embed panel when the row should behave like a collapsible for keyboard and screen-reader users.
 
 `/links` is intentionally plain: mono type, wide two-column layout on desktop, sticky profile rail, **one vertical rule** between rail and links, and **soft row dividers** only (no background grid). External rows use the same **invert-on-hover** treatment as global `a` styles in [global.css](../../src/styles/global.css). Media rows keep a play/stop control and lazy embed. Scoped `--links-*` tokens live on [LinksPage.module.css](../../src/components/Links/LinksPage.module.css) (inherited by link cards), with separate values for light and dark theme.
 

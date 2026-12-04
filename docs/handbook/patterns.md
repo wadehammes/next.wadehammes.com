@@ -12,6 +12,17 @@ This chapter collects **cross-cutting patterns**: how App Router pages load data
 - **Loading shells**: [(home)/loading.tsx](../../src/app/(home)/loading.tsx) and [links/loading.tsx](../../src/app/links/loading.tsx) provide instant navigation fallbacks. Page data loads inside `Suspense` boundaries.
 - **Publish invalidation**: Prismic webhooks hit [`/api/revalidate`](../../src/app/api/revalidate/route.ts) to **`revalidateTag`** cached getters — see [prismic.md](prismic.md#cache-invalidation-publish-webhooks).
 
+### Async `searchParams` / `params` (Cache Components)
+
+With **`cacheComponents`** enabled, dynamic request APIs must be **`await`ed** in Server Components. Prefer a **child under `<Suspense>`** so the route shell can prerender; pass `searchParams` or `params` explicitly (do not spread a page `props` object). Example: [slice-simulator/page.tsx](../../src/app/slice-simulator/page.tsx) — see [prismic.md](prismic.md#slice-simulator). After Next upgrades, run **`next-async-request-api`** on `src/` ([platform.md](platform.md#nextconfigts-highlights)).
+
+## Root layout
+
+[src/app/layout.tsx](../../src/app/layout.tsx) wraps every route:
+
+- **`Analytics`** + **`SpeedInsights`** (Vercel) on all pages; **`GoogleAnalytics`** when `GOOGLE_ANALYTICS_KEY` is set — [integrations.md](integrations.md).
+- **`PreviewModeOverlayGate`** inside **`Suspense`**; main content inside **`PrismicPreview`** when the repository name is configured — [prismic.md](prismic.md#layout-integration).
+
 ## Metadata
 
 - **Shared defaults**: [src/constants/site.ts](../../src/constants/site.ts) — `SITE_TITLE`, `SITE_DESCRIPTION`, `SITE_URL`, and related strings used by metadata fallbacks and [manifest.ts](../../src/app/manifest.ts).
@@ -72,7 +83,7 @@ SVGs import as React components via **`@svgr/webpack`** (Turbopack `rules` in [n
 
 ## Security headers
 
-[next.config.ts](../../next.config.ts) defines CSP, HSTS, and cache headers for `/`, static assets, preview APIs, and `/slice-simulator`. When adding third-party scripts or iframe embeds, update **`script-src`**, **`frame-src`**, and **`frame-ancestors`** in the same file.
+[next.config.ts](../../next.config.ts) defines CSP, HSTS, and cache headers for `/`, static assets, preview APIs, and `/slice-simulator`. When adding third-party scripts or iframe embeds, update **`script-src`**, **`frame-src`**, and **`frame-ancestors`** in the same file. Analytics-specific hosts: [integrations.md](integrations.md).
 
 ## No API layer / forms
 
