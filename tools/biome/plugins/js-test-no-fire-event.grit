@@ -1,0 +1,7 @@
+language js
+
+`fireEvent.$method($...)` as $call where {
+  $filename <: r".*\.(?:spec|test)\.tsx?",
+  not $method <: r"(?:drop|dragOver|dragEnter|dragLeave|dragStart|dragEnd|scroll|load|error)",
+  register_diagnostic(span=$call, message="Use const user = userEvent.setup() and await user.click(...), not fireEvent. fireEvent is only for events userEvent can't send: drag and drop, scroll, load, and error. See docs/handbook/conventions.md#testing.")
+}

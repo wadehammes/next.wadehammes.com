@@ -46,10 +46,10 @@ const SpiralsActionButton = ({
       {children}
     </Button>
     <span
-      className={classNames(
-        styles.tooltip,
-        verticalLayout ? styles.tooltipLeft : styles.tooltipAbove,
-      )}
+      className={classNames(styles.tooltip, {
+        [styles.tooltipLeft]: verticalLayout,
+        [styles.tooltipAbove]: !verticalLayout,
+      })}
     >
       {ariaLabel}
     </span>

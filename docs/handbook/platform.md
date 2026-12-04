@@ -1,6 +1,6 @@
-# Platform, CI, and environment
+# Platform, CI, and scripts
 
-This page covers **CI**, **env vars**, **preview**, and **`next.config.ts`**.
+Read this when you touch CI, package scripts, agent hooks, or Next.js upgrades. Environment variables and preview are in [env.md](env.md). Shipping tagged releases is in [releases.md](releases.md).
 
 ## Continuous integration
 
@@ -27,7 +27,9 @@ Stylelint config: [stylelint.config.mjs](../../stylelint.config.mjs) with tokens
 |--------|---------|
 | `pnpm dev` | Next dev server on port **4431** with Turbopack (Node inspector enabled). |
 | `pnpm build` / `pnpm start` | Turbopack production build and serve on 4431. |
-| `pnpm lint` / `pnpm lint:fix` | Biome (same family as `lint:ci`). |
+| `pnpm lint` / `pnpm lint:fix` | Biome `check` (includes handbook Grit plugins in [`tools/biome/plugins/`](../../tools/biome/plugins/)). |
+| `pnpm lint:all` | Changed files vs `origin/staging` (Biome write + Stylelint fix) + `tsc:ci` + `knip:ci` — optional **`stop`** hook follow-up. |
+| `pnpm test:biome-plugins` | Node test runner over handbook plugin cases ([`tools/biome/plugins/plugin-cases.mjs`](../../tools/biome/plugins/plugin-cases.mjs)). |
 | `pnpm test:ci` | Jest. |
 | `pnpm types:prismic` | Regenerate `src/prismic/types/prismic.generated.ts` (`prismic-ts-codegen`). |
 | `pnpm prismic:update-home-bio` | Migration API draft: home hero copy (Rhythm, Provisioner, FilterMyDisco.gs links; **Say hello.** → `/links`). |
@@ -39,48 +41,6 @@ Stylelint config: [stylelint.config.mjs](../../stylelint.config.mjs) with tokens
 
 The full list lives in **[`package.json`](../../package.json)**.
 
-## Releases
-
-Tagged releases use the Makefile:
-
-```bash
-make release tag=v0.0.2
-```
-
-Tags must start with **`v`**. [`.github/workflows/release.yml`](../../.github/workflows/release.yml) handles deployment automation.
-
-## Environment variables and `next.config`
-
-**[`next.config.ts`](../../next.config.ts)** lists env vars exposed to the app under `env: { ... }`:
-
-| Variable | Purpose |
-|----------|---------|
-| `ENVIRONMENT` | Environment label (staging/production). |
-| `GOOGLE_ANALYTICS_KEY` | GA measurement ID for `@next/third-parties/google`. |
-
-Configure values in **Vercel** (or your host) and mirror locally via `npx vercel env pull` or `.env.local`.
-
-### Prismic (server and client)
-
-| Variable | Purpose |
-|----------|---------|
-| `NEXT_PUBLIC_PRISMIC_REPOSITORY_NAME` or `PRISMIC_REPOSITORY_NAME` | Repository slug. |
-| `PRISMIC_ACCESS_TOKEN` | Access token for private repositories. |
-| `NEXT_PUBLIC_PRISMIC_PAGE_CUSTOM_TYPE` or `PRISMIC_PAGE_CUSTOM_TYPE` | Home document type API ID (default `home`). |
-| `PRISMIC_CUSTOM_TYPES_API_TOKEN` | Custom Types API token for codegen remote fetch. |
-| `PRISMIC_REVALIDATE_SECRET` | Shared secret for **`POST /api/revalidate`** (Prismic publish webhook query param `secret`). |
-
-Keep secrets off `NEXT_PUBLIC_*` unless the Prismic client SDK requires them in the browser (repository name is typically public).
-
-## Preview and draft mode
-
-Draft mode uses App Router Route Handlers:
-
-- **Enable preview**: [src/app/api/preview/route.ts](../../src/app/api/preview/route.ts) — `redirectToPreviewURL`.
-- **Disable preview**: [src/app/api/exit-preview/route.ts](../../src/app/api/exit-preview/route.ts) — `exitPreview()`.
-
-The Prismic client uses **`enableAutoPreviews`** so fetches automatically use the preview ref when draft mode is on.
-
 ## `next.config.ts` highlights
 
 - **`cacheComponents: true`** and **`partialPrefetching: true`** — Instant Navigations (16.3): reusable loading shells, partial link prefetching, and `'use cache'` for Prismic data.
@@ -90,22 +50,22 @@ The Prismic client uses **`enableAutoPreviews`** so fetches automatically use th
 - **SVG via `@svgr/webpack`** — Turbopack `rules` (SVGO options preserved from the former webpack config).
 - **`experimental.optimizePackageImports`** — tree-shakes `@base-ui/react`, `culori`, `gsap`.
 - **`images.remotePatterns`** — allows `next/image` for `/links` assets (Gravatar, YouTube thumbnails, SoundCloud/Mixcloud artwork, Google favicons, Prismic CDN). Add a host here when a new external thumbnail domain is introduced.
-- **Security headers** — CSP (including slice-simulator frame ancestors), HSTS, Permissions-Policy.
+- **Security headers** — CSP (including slice-simulator `frame-ancestors`), HSTS, Permissions-Policy. `script-src` allows `'self'`, Google Analytics / Tag Manager, **`va.vercel-scripts.com`** (Vercel Analytics + Speed Insights in dev), **`*.vercel-insights.com`**, embed hosts, and a broad `https:` fallback; `connect-src *` covers vitals beacons and Prismic. Vendor detail: [integrations.md](integrations.md).
 - **Cache-Control** — tiered caching for HTML, static assets, images, and preview APIs.
 
 Turbopack is the default bundler in Next.js 16. Dev and production builds use it; disk caching and memory eviction are on by default in 16.3; **Turbopack GC** (`turbopackGc`) is on by default in **16.5**. To fall back to webpack temporarily: `next dev --webpack` / `next build --webpack`.
 
 **Upgrading Next.js** (e.g. 16.4 → 16.5): bump `next` / `@next/third-parties` in **[`package.json`](../../package.json)**, then run **`npx @next/codemod@<target> upgrade <version> --yes`** (no-op if already on target). Apply any skipped migrations manually—commonly **`next-async-request-api`** on `src/` and **`agents-md --output AGENTS.md`** to refresh the version-matched docs index in **`AGENTS.md`**. See [Next.js codemods](https://nextjs.org/docs/app/guides/upgrading/codemods).
 
-When adding env vars needed in client bundles, add them to the `env` block in `next.config.ts`.
+When adding client-visible env vars, add them to the `env` block in `next.config.ts` and document them in [env.md](env.md).
 
-## Cursor hooks
+## Agent hooks
 
-Agent guardrails live in [`.cursor/hooks.json`](../../.cursor/hooks.json) and [`.cursor/hooks/README.md`](../../.cursor/hooks/README.md). **`sessionStart`** injects `llms.md`; **`preToolUse`** runs a handbook reminder plus CSS/Prismic/factory/barrel guards; **`beforeShellExecution`** blocks destructive git and `Co-authored-by` in commit commands; **`postToolUse`** nudges handbook chapters via `_lib.sh` path mapping; **`stop`** runs **`handbook-drift-check.mjs`** (broken links, stale `pnpm` script refs, code-without-docs) and may run **`pnpm lint:all`** after substantive edits.
+Cursor and Claude Code guardrails: [agent-workflow.md](agent-workflow.md), [`.cursor/hooks/README.md`](../../.cursor/hooks/README.md), and [`.claude/hooks/README.md`](../../.claude/hooks/README.md). Convention rules live in **Biome** (`biome.json` + `tools/biome/plugins/`); hooks run format/lint on each edit and drift checks on **`stop`**. CI handbook gate: **`pnpm handbook:check`** ([`scripts/handbook-sync-check.sh`](../../scripts/handbook-sync-check.sh)).
 
-CI-style handbook gate (code changed vs `origin/staging` without `docs/handbook/*.md`): **`pnpm handbook:check`** ([`scripts/handbook-sync-check.sh`](../../scripts/handbook-sync-check.sh)).
+## Repository shape
 
-Requires `bash`, `jq`, `git`, and `node` on `PATH`. Hook scripts must stay executable (`chmod +x .cursor/hooks/*.sh .cursor/hooks/*.mjs`).
+One Next.js application at the repo root (single **`package.json`**). [**`pnpm-workspace.yaml`**](../../pnpm-workspace.yaml) holds pnpm settings (`allowBuilds`, `overrides`, `minimumReleaseAgeExclude`), not a list of workspace packages. Use **`pnpm`** from the repo root; there is no `pnpm --filter` app switch.
 
 ## Tool versions
 
@@ -115,3 +75,5 @@ Requires `bash`, `jq`, `git`, and `node` on `PATH`. Hook scripts must stay execu
 nodejs 26.13.0
 pnpm 12.23.0
 ```
+
+[**`package.json`**](../../package.json) also declares **`packageManager`** (`pnpm@12.26.0`). When those differ, match **`.tool-versions`** for local and CI installs; bump both together when you intentionally upgrade pnpm.

@@ -8,9 +8,11 @@ import { mockMatchMediaQueries } from "src/tests/mocks/mockMatchMedia";
 import { screen, userEvent } from "test-utils";
 
 let po: SpiralsActionsPageObject;
+let user: ReturnType<typeof userEvent.setup>;
 
 describe("SpiralsActions", () => {
   beforeEach(() => {
+    user = userEvent.setup();
     po = new SpiralsActionsPageObject();
     mockMatchMediaQueries({});
   });
@@ -43,7 +45,7 @@ describe("SpiralsActions", () => {
     const onTogglePlayground = jest.fn();
     po.renderSpiralsActions({ onTogglePlayground });
 
-    await userEvent.click(screen.getByRole("button", { name: "Controls" }));
+    await user.click(screen.getByRole("button", { name: "Controls" }));
 
     expect(onTogglePlayground).toHaveBeenCalledTimes(1);
   });
@@ -52,7 +54,7 @@ describe("SpiralsActions", () => {
     const onRandomizeAllAction = jest.fn();
     po.renderSpiralsActions({ onRandomizeAllAction });
 
-    await userEvent.click(screen.getByRole("button", { name: "New Spirals" }));
+    await user.click(screen.getByRole("button", { name: "New Spirals" }));
 
     expect(onRandomizeAllAction).toHaveBeenCalledTimes(1);
   });
@@ -61,7 +63,7 @@ describe("SpiralsActions", () => {
     const spiralConfigs = po.buildConfigs();
     po.renderSpiralsActions({ spiralConfigs });
 
-    await userEvent.click(screen.getByRole("button", { name: "Download SVG" }));
+    await user.click(screen.getByRole("button", { name: "Download SVG" }));
 
     expect(mockedSaveSvg).toHaveBeenCalledWith(
       ".fractal",
@@ -72,7 +74,7 @@ describe("SpiralsActions", () => {
   it("toggles the preferred theme", async () => {
     po.renderSpiralsActions();
 
-    await userEvent.click(screen.getByRole("button", { name: "Light mode" }));
+    await user.click(screen.getByRole("button", { name: "Light mode" }));
 
     expect(window.localStorage.getItem("preferred-theme")).toBe("light");
     expect(document.body.dataset.theme).toBe("light");

@@ -33,24 +33,9 @@
         "timeout": 10
       },
       {
-        "command": ".cursor/hooks/block-toplevel-media.sh",
+        "command": ".cursor/hooks/lint-handbook-edit.mjs before",
         "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-custom-media.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-margin-top.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/block-placeholder-names.sh",
-        "matcher": "Write|StrReplace",
-        "timeout": 10
+        "timeout": 60
       },
       {
         "command": ".cursor/hooks/enforce-component-template.sh",
@@ -58,22 +43,22 @@
         "timeout": 10
       },
       {
-        "command": ".cursor/hooks/block-barrel-files.sh",
-        "matcher": "Write",
-        "timeout": 10
-      },
-      {
         "command": ".cursor/hooks/block-generated-types.sh",
         "matcher": "Write|StrReplace",
-        "timeout": 10
-      },
-      {
-        "command": ".cursor/hooks/enforce-factory-location.sh",
-        "matcher": "Write",
         "timeout": 10
       }
     ],
     "postToolUse": [
+      {
+        "command": ".cursor/hooks/format-biome.mjs edit",
+        "matcher": "Write|StrReplace",
+        "timeout": 60
+      },
+      {
+        "command": ".cursor/hooks/lint-handbook-edit.mjs after",
+        "matcher": "Write|StrReplace",
+        "timeout": 60
+      },
       {
         "command": ".cursor/hooks/check-css-nesting.sh",
         "matcher": "Write|StrReplace",
@@ -86,6 +71,11 @@
       }
     ],
     "stop": [
+      {
+        "command": ".cursor/hooks/format-biome.mjs stop",
+        "timeout": 120,
+        "loop_limit": 1
+      },
       {
         "command": ".cursor/hooks/handbook-drift-check.mjs",
         "timeout": 15,

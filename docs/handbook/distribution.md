@@ -5,10 +5,10 @@ This chapter describes how **sitemap XML** is produced for crawlers.
 ## XML sitemap
 
 - **Route**: [src/app/sitemap.ts](../../src/app/sitemap.ts) — Next.js [MetadataRoute sitemap](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) served at `/sitemap.xml` (no post-build step).
-- **URLs**: Only the home page (`SITE_URL` from [src/constants/site.ts](../../src/constants/site.ts)). Non-indexable routes (preview APIs, slice simulator, metadata files) are excluded.
-- **`lastModified`**: Prismic home document `last_publication_date` when available; otherwise the generation time.
+- **URLs**: Home (`SITE_URL`) and **`/links`** ([src/app/links/page.tsx](../../src/app/links/page.tsx)). Preview APIs, slice simulator, and other non-indexable routes stay out of the sitemap.
+- **`lastModified`**: Each entry uses the matching published Prismic document `lastPublicationDate` when available (`getPublishedHomePage`, `getPublishedLinksPage`); otherwise the generation time.
 
-When you add **routes that must appear in search indexes**, extend `sitemap.ts` with those paths (or adopt a segment sitemap pattern like energy-texas / delmarva-site if the site grows).
+When you add **routes that must appear in search indexes**, add a row in [sitemap.ts](../../src/app/sitemap.ts) (or split into segment sitemaps if the route list grows).
 
 ## Robots and metadata
 

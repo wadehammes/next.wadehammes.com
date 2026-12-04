@@ -1,46 +1,45 @@
 # next.wadehammes.com handbook
 
-This is the **next.wadehammes.com handbook**: how the personal site is put together, how we write code, how Prismic feeds the UI, and where to look when you are debugging or adding a feature.
+Personal site: Next.js App Router, Prismic CMS, and the Spirals generative background on the home page.
 
-You do not have to read everything in one sitting. Skim the index, bookmark what you need, and come back when you touch that area. **Do keep these docs honest**—when behavior in the repo changes, update the matching page here so the next person (or tool) is not led astray.
+This handbook covers how the site is built: one page per part of the work, with the rules we follow and where to find examples. Agents route through [llms.md](llms.md) instead of skimming this whole index.
 
-**For tools and LLMs** (custom GPTs, other agents): **[llms.md](llms.md)** is a compact **task → chapter** map and a short copy-paste instruction blurb.
+## Pages
 
-## How to read this handbook
-
-The order below is the path we recommend for a full onboarding. If you are in a hurry, read **[architecture.md](architecture.md)** first, then jump to the chapter that matches your task (Prismic, Spirals, CI, and so on).
-
-1. **Orientation** — [architecture.md](architecture.md): stack, folders, App Router, and how data gets from Prismic to the screen.
-2. **Day-to-day coding** — [conventions.md](conventions.md): TypeScript, React, CSS, tests.
-3. **CMS work** — [prismic.md](prismic.md): types, getters, parsers, preview, Slice Simulator.
-4. **UI structure** — [components.md](components.md): folders, files, exports.
-5. **Spirals** — [spirals.md](spirals.md): generative background, config model, GSAP, playground, performance.
-6. **App patterns** — [patterns.md](patterns.md): App Router data loading, theme, metadata, lazy loading.
-7. **Operations & tooling** — [platform.md](platform.md): CI, env, and `next.config`.
-8. **Analytics** — [integrations.md](integrations.md): Google Analytics.
-9. **Sitemaps** — [distribution.md](distribution.md): sitemap generation and public output.
-10. **Where things live** — [source-layout.md](source-layout.md): interfaces, helpers, hooks, styles.
-
-## Index of docs
-
-Quick lookup—one line per file:
-
-| File | What it covers |
-|------|----------------|
-| [architecture.md](architecture.md) | Tech stack, directory map, `src/app`, data flow, key config. Start here. |
-| [conventions.md](conventions.md) | TypeScript, Biome, CSS Modules, Jest/page objects, test IDs (`rh*`), accessibility. |
-| [prismic.md](prismic.md) | Generated types, client, getters, parsers, preview, Slice Simulator, **testing**. |
-| [components.md](components.md) | Component folder layout, exports, dynamic imports. |
-| [spirals.md](spirals.md) | Generative SVG background: config model, geometry, GSAP, playground, export. |
-| [patterns.md](patterns.md) | Server components, theme, metadata, lazy loading. |
-| [platform.md](platform.md) | GitHub CI, `pnpm` scripts, `next.config`, draft/preview APIs. |
-| [integrations.md](integrations.md) | Google Analytics and related env. |
-| [distribution.md](distribution.md) | Sitemap generation and `public/` output. |
-| [source-layout.md](source-layout.md) | `src/interfaces`, `src/helpers`, `src/utils`, `src/hooks`, `src/styles`. |
-| [llms.md](llms.md) | Task-to-chapter routing for tools; copy-paste blurb for non-Cursor agents. |
+| Page | Read it when you… |
+| ---- | ----------------- |
+| [non-negotiables.md](non-negotiables.md) | Start any change. The rules every change follows, each linked to its page |
+| [decisions.md](decisions.md) | Cannot tell which of two patterns fits, or want touch order for Prismic, components, or analytics |
+| [architecture.md](architecture.md) | Are new to the repo, or need the folder map and how a request becomes a page |
+| [conventions.md](conventions.md) | Write TypeScript, React, CSS, or Jest specs |
+| [components.md](components.md) | Add or change a component folder or export |
+| [spirals.md](spirals.md) | Change the Spirals background, playground, GSAP motion, or performance |
+| [spirals-modernization.md](spirals-modernization.md) | Track Spirals refactor backlog items (companion to spirals.md) |
+| [patterns.md](patterns.md) | Load data in the App Router, set metadata, theme, or root layout analytics |
+| [prismic.md](prismic.md) | Change getters, parsers, preview, Slice Simulator, or Prismic tests |
+| [platform.md](platform.md) | Touch CI, `pnpm` scripts, `next.config`, Next upgrades, or Cursor hooks |
+| [env.md](env.md) | Add an env var or change preview / revalidate secrets |
+| [releases.md](releases.md) | Cut a tagged release or confirm how `staging` relates to production |
+| [integrations.md](integrations.md) | Add analytics or another third-party script |
+| [distribution.md](distribution.md) | Change sitemap or robots |
+| [source-layout.md](source-layout.md) | Need to know where a helper, hook, or style file lives |
+| [agent-workflow.md](agent-workflow.md) | Finish a task as an agent, or a hook blocked your edit |
+| [glossary.md](glossary.md) | Hit a term you do not know |
+| [llms.md](llms.md) | Wire another tool or paste routing instructions |
 
 ## Development setup
 
-Machine setup (ASDF, pnpm, Vercel env, first `pnpm dev`) should live in the root **[README.md](../../README.md)** so we do not maintain two copies. After you are up and running locally, use this handbook when you are actually changing the app.
+| Step | Where |
+|------|--------|
+| Node + pnpm pins | [`.tool-versions`](../../.tool-versions) (install via [mise](https://mise.jdx.dev/) or asdf) |
+| Install + dev server | `pnpm install`, then **`pnpm dev`** on port **4431** ([platform.md](platform.md#package-scripts-local-workflow)) |
+| Env vars | Vercel → `npx vercel env pull` or `.env.local` ([env.md](env.md)) |
+| CI parity before push | `pnpm lint:all` and `pnpm build` when you touch App Router or types |
 
-**Agents:** defaults and “keep docs in sync” expectations are in the repo root **[AGENTS.md](../../AGENTS.md)**. **Cursor** loads **[`.cursor/rules/wadehammes-handbook.mdc`](../../.cursor/rules/wadehammes-handbook.mdc)** as a project rule and runs **[`.cursor/hooks/`](../../.cursor/hooks/README.md)** for convention guardrails.
+First-run prerequisites (install, env, `pnpm dev`) are in the root **[README.md](../../README.md)**; the table above adds CI and chapter links.
+
+**Agents:** defaults in **[AGENTS.md](../../AGENTS.md)**; **Cursor** loads **[`.cursor/rules/wadehammes-handbook.mdc`](../../.cursor/rules/wadehammes-handbook.mdc)**, **[`.cursor/hooks/`](../../.cursor/hooks/README.md)**, and tracked **[`.cursor/commands/`](../../.cursor/commands/handbook-review.md)** / **[`.cursor/skills/`](../../.cursor/skills/handbook-routing/SKILL.md)**; **Claude Code** uses **[`.claude/settings.json`](../../.claude/settings.json)** with the same hook scripts.
+
+## Keep it accurate
+
+These pages describe what the code does today. When a change affects how we build something, update the matching page in the same PR (or a small follow-up right away). Rules apply to older code that does not follow them yet; only code you add or rewrite has to match. When a rule itself might change, describe the update and ask the engineer you are working with before editing the handbook. Broken links and typos can be fixed directly.

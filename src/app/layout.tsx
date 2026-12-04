@@ -1,5 +1,7 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { PrismicPreview } from "@prismicio/next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Space_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { PreviewModeOverlayGate } from "src/components/PreviewModeOverlay/PreviewModeOverlayGate.component";
@@ -28,6 +30,8 @@ export default function RootLayout({
   const body = (
     <>
       <main>{children}</main>
+      <Analytics />
+      <SpeedInsights />
       {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
     </>
   );

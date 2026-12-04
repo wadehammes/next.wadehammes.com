@@ -14,7 +14,7 @@ Small browser-oriented helpers:
 |------|---------|
 | [helpers.ts](../../src/helpers/helpers.ts) | `isBrowser()` guard used by client components. |
 | [favicon.ts](../../src/helpers/favicon.ts) | Google favicon service URLs for external link labels. |
-| [gravatar.ts](../../src/helpers/gravatar.ts) | Gravatar URL builder (server-only; uses Node `crypto`). |
+| [gravatar.ts](../../src/helpers/gravatar.ts) | Gravatar URL builder (`node:crypto`). Import only from Server Components or Route Handlers (e.g. [links/page.tsx](../../src/app/links/page.tsx)); do not pull into `"use client"` trees. |
 | [spiralsAnimation.ts](../../src/helpers/spiralsAnimation.ts) | Gecko guards: `preferSpiralsLayeredSvg()`, `preferCssSetRotation()`, `shouldRunSpiralGsapAnimations()`. Unit tests: [spiralsAnimation.spec.ts](../../src/helpers/spiralsAnimation.spec.ts). |
 | [youtube.ts](../../src/helpers/youtube.ts) | YouTube URL parsing, embed, and thumbnail helpers. |
 | [soundcloud.ts](../../src/helpers/soundcloud.ts) | SoundCloud URL detection, embed URLs, oEmbed fetch. |
@@ -113,7 +113,7 @@ Shared test infrastructure (see [conventions.md](conventions.md#testing)):
 | File | Purpose |
 |------|---------|
 | [next.config.ts](../../next.config.ts) | Next.js, webpack/Turbopack, headers, env. |
-| [biome.json](../../biome.json) | Lint and format. |
+| [biome.json](../../biome.json) | Lint and format; handbook Grit plugins in [`tools/biome/plugins/`](../../tools/biome/plugins/). |
 | [jest.config.ts](../../jest.config.ts) | Jest + Next integration. |
 | [prismicCodegen.config.ts](../../prismicCodegen.config.ts) | Codegen config. |
 | [Makefile](../../Makefile) | `release`, `sitemap` targets. |

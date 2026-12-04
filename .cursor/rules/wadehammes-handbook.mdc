@@ -5,7 +5,7 @@ alwaysApply: true
 
 # next.wadehammes.com handbook
 
-Before **substantive** work—features, refactors, Prismic/CMS, Spirals, App Router or API routes, CI/env, analytics—read **`docs/handbook/README.md`** and the chapter that matches the task. Use **`docs/handbook/llms.md`** for a compact task→chapter map.
+Before **substantive** work—features, refactors, Prismic/CMS, Spirals, App Router or API routes, CI/env, analytics—read **`docs/handbook/non-negotiables.md`**, then the page that matches the task (**`docs/handbook/llms.md`**). When unsure which pattern fits, read **`docs/handbook/decisions.md`** first.
 
 Follow documented patterns in the handbook.
 
