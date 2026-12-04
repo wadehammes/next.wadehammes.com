@@ -55,7 +55,7 @@ class LinksDocumentFactory extends BaseFactory<
       buildLinkItem(
         "FilterMyDisco.gs",
         "https://filtermydisco.gs/",
-        "Filter and browse your Discogs collection in the browser—sort, search, and build a crate as you go.",
+        "Discover and play your Discogs collection—search and filter, queue tracks while you browse, build crates and playlists, and dig into stats.",
       ),
     ];
 
