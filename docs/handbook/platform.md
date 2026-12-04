@@ -93,7 +93,9 @@ The Prismic client uses **`enableAutoPreviews`** so fetches automatically use th
 - **Security headers** — CSP (including slice-simulator frame ancestors), HSTS, Permissions-Policy.
 - **Cache-Control** — tiered caching for HTML, static assets, images, and preview APIs.
 
-Turbopack is the default bundler in Next.js 16. Dev and production builds use it; disk caching and memory eviction are on by default in 16.3. To fall back to webpack temporarily: `next dev --webpack` / `next build --webpack`.
+Turbopack is the default bundler in Next.js 16. Dev and production builds use it; disk caching and memory eviction are on by default in 16.3; **Turbopack GC** (`turbopackGc`) is on by default in **16.5**. To fall back to webpack temporarily: `next dev --webpack` / `next build --webpack`.
+
+**Upgrading Next.js** (e.g. 16.4 → 16.5): bump `next` / `@next/third-parties` in **[`package.json`](../../package.json)**, then run **`npx @next/codemod@<target> upgrade <version> --yes`** (no-op if already on target). Apply any skipped migrations manually—commonly **`next-async-request-api`** on `src/` and **`agents-md --output AGENTS.md`** to refresh the version-matched docs index in **`AGENTS.md`**. See [Next.js codemods](https://nextjs.org/docs/app/guides/upgrading/codemods).
 
 When adding env vars needed in client bundles, add them to the `env` block in `next.config.ts`.
 
@@ -110,6 +112,6 @@ Requires `bash`, `jq`, `git`, and `node` on `PATH`. Hook scripts must stay execu
 [`.tool-versions`](../../.tool-versions) pins Node and pnpm for local ASDF/mise and CI:
 
 ```
-nodejs 24.21.0
-pnpm 12.12.1
+nodejs 26.13.0
+pnpm 12.23.0
 ```

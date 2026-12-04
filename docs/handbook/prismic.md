@@ -133,6 +133,7 @@ Preview API routes use `Cache-Control: private, no-store` headers defined in [ne
 
 - Relaxed **`frame-ancestors`** CSP in `next.config.ts` allows Prismic and localhost to iframe `/slice-simulator`.
 - Dev server runs on port **4431**; Slice Machine often uses **9999**—both are listed in allowed frame ancestors.
+- With [Cache Components](patterns.md) enabled, [`page.tsx`](../../src/app/slice-simulator/page.tsx) **must** `await searchParams` inside a child under **`<Suspense>`** (pass `searchParams` explicitly—do not spread `props`). The client route still reads live `?state=` via `useSearchParams` in [`SliceSimulatorPageClient.tsx`](../../src/app/slice-simulator/SliceSimulatorPageClient.tsx).
 
 When adding slices, wire them in the simulator client components and ensure models are reflected in codegen.
 

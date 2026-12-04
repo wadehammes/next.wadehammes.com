@@ -4,16 +4,18 @@ import SliceSimulatorPageClient from "src/app/slice-simulator/SliceSimulatorPage
 
 async function SliceSimulatorPageContent({
   searchParams,
-}: SliceSimulatorParams) {
+}: Pick<SliceSimulatorParams, "searchParams">) {
   const { state } = await searchParams;
 
   return <SliceSimulatorPageClient initialState={state} />;
 }
 
-export default function SliceSimulatorPage(props: SliceSimulatorParams) {
+export default function SliceSimulatorPage({
+  searchParams,
+}: SliceSimulatorParams) {
   return (
     <Suspense fallback={null}>
-      <SliceSimulatorPageContent {...props} />
+      <SliceSimulatorPageContent searchParams={searchParams} />
     </Suspense>
   );
 }

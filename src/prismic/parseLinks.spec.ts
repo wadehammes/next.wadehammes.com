@@ -17,7 +17,7 @@ describe("parseLinksDocument", () => {
     expect(parsed.sections[0]?.items[0]).toEqual({
       label: "FilterMyDisco.gs",
       description:
-        "Filter and browse your Discogs collection in the browser—sort, search, and build a crate as you go.",
+        "Discover and play your Discogs collection—search and filter, queue tracks while you browse, build crates and playlists, and dig into stats.",
       embedThumbnailUrl: null,
       href: "https://filtermydisco.gs/",
       kind: "external",
