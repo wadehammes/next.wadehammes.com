@@ -67,13 +67,15 @@ Cursor and Claude Code guardrails: [agent-workflow.md](agent-workflow.md), [`.cu
 
 One Next.js application at the repo root (single **`package.json`**). [**`pnpm-workspace.yaml`**](../../pnpm-workspace.yaml) holds pnpm settings (`allowBuilds`, `overrides`, `minimumReleaseAgeExclude`), not a list of workspace packages. Use **`pnpm`** from the repo root; there is no `pnpm --filter` app switch.
 
+Root **`overrides`** bump transitive Jest/jsdom/glob versions and use **`:peer`** on the Stylelint plugin so **`pnpm audit deprecations`** and **`pnpm peers check`** stay clean after **`pnpm install`** (pnpm 12 supply-chain checks).
+
 ## Tool versions
 
 [`.tool-versions`](../../.tool-versions) pins Node and pnpm for local ASDF/mise and CI:
 
 ```
 nodejs 26.13.0
-pnpm 12.23.0
+pnpm 12.28.0
 ```
 
-[**`package.json`**](../../package.json) also declares **`packageManager`** (`pnpm@12.26.0`). When those differ, match **`.tool-versions`** for local and CI installs; bump both together when you intentionally upgrade pnpm.
+[**`package.json`**](../../package.json) also declares **`packageManager`** (`pnpm@12.28.0`). When those differ, match **`.tool-versions`** for local and CI installs; bump both together when you intentionally upgrade pnpm.
