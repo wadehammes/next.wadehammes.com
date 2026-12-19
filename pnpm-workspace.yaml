@@ -4,7 +4,13 @@ allowBuilds:
   unrs-resolver: false
 minimumReleaseAgeExclude:
   - '@prismicio/next@2.3.1'
+  - jsdom@31.1.0
+  - lru-cache@11.6.0
 overrides:
   '@babel/helpers@<7.26.10': '>=7.26.10'
   '@babel/runtime@<7.26.10': '>=7.26.10'
   micromatch@<4.0.8: '>=4.0.8'
+  test-exclude@<8.0.0: '>=8.0.0'
+  jsdom@<31.0.0: '>=31.1.0'
+  glob@<15.0.0: '>=15.0.3'
+  stylelint-value-no-unknown-custom-properties@7>stylelint:peer: '>=18'
